@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <style>
+    body { font-family: Verdana, sans-serif; background: #eef3f0; color: #17312a;
+           max-width: 26rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+    h1 { font-size: 1.3rem; }
+    label { display: block; margin-top: 1.2rem; font-weight: bold; }
+    input, select, button { font: inherit; width: 100%; box-sizing: border-box;
+                    padding: .6rem; margin-top: .4rem; }
+    input, select { background: #fff; border: 1px solid #7c978c; }
+    button { margin-top: 1.5rem; background: #17614c; color: #fff; border: 0; cursor: pointer; }
+    button:disabled { opacity: .6; }
+  </style>
+</head>
+<body>
+  <h1>Schedule attendance emails</h1>
+
+  <label for="file">Student CSV file</label>
+  <input type="file" id="file" accept=".csv">
+  <small>Columns: name, email, attendance, remarks</small>
+
+  <label for="when">Send date and time</label>
+  <input type="datetime-local" id="when">
+
+  <label for="unit">Repeat</label>
+  <select id="unit">
+    <option value="once">Do not repeat</option>
+    <option value="days">Days</option>
+    <option value="weeks">Weeks</option>
+    <option value="months">Months</option>
+    <option value="years">Years</option>
+  </select>
+
+  <label for="every">Repeat every (number)</label>
+  <input type="number" id="every" min="1" value="1">
+
+  <label for="day">On day of the month (months or years)</label>
+  <input type="number" id="day" min="1" max="31" placeholder="Example: 25">
+
+  <label for="stopAfter">Stop after</label>
+  <select id="stopAfter">
+    <option value="0">Never</option>
+    <option value="3">3 months</option>
+    <option value="6">6 months</option>
+    <option value="12">1 year</option>
+    <option value="24">2 years</option>
+  </select>
+
+  <button id="go">Schedule emails</button>
+  <button id="cancel">Cancel all schedules</button>
+  <p id="status" role="status"></p>
+
+  <script>
+    const button = document.getElementById("go");
+    const status = document.getElementById("status");
+
+    function done(message) {
+      status.textContent = message;
+      button.disabled = false;
+    }
+
+    button.onclick = async () => {
+      const file = document.getElementById("file").files[0];
+      const when = document.getElementById("when").value;
+      if (!file || !when) return done("Choose a CSV file and a send time.");
+
+      button.disabled = true;
+      status.textContent = "Scheduling...";
+      google.script.run
+        .withSuccessHandler(done)
+        .withFailureHandler(error => done(error.message))
+        .scheduleAttendance(await file.text(), when,
+          Object.fromEntries(["unit", "every", "day", "stopAfter"]
+          .map(id => [id, document.getElementById(id).value])));
+    };
+
+    document.getElementById("cancel").onclick = () => {
+      status.textContent = "Cancelling...";
+      google.script.run
+        .withSuccessHandler(done)
+        .withFailureHandler(error => done(error.message))
+        .cancelAll();
+    };
+  </script>
+</body>
+</html>
