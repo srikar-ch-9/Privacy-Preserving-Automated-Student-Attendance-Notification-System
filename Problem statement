@@ -1,0 +1,1 @@
+problem statement : An instructor sends a single email to all students whose attendance is below 70%. However, this exposes individual students' attendance information to other recipients, creating a potential privacy and confidentiality concern. How would you redesign this communication process to protect student privacy while ensuring timely notifications?
